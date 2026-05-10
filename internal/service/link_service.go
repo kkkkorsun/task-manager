@@ -37,6 +37,7 @@ func NewLinkService(links repository.LinkRepository, baseURL string) *LinkServic
 }
 
 func (s *LinkService) Create(ctx context.Context, input CreateLinkInput) (*LinkResult, error) {
+	input.OriginalURL = strings.TrimSpace(input.OriginalURL)
 
 	if !isURLValid(input.OriginalURL) {
 		return nil, ErrValidation
