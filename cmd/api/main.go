@@ -10,14 +10,28 @@ import (
 	"time"
 
 	"go-url-shortener/internal/config"
+	"go-url-shortener/internal/http/handlers"
+	"go-url-shortener/internal/service"
+	"go-url-shortener/internal/storage/postgres"
 )
 
 func main() {
 	cfg := config.Load()
+	ctx := context.Background()
+
+	pool, err := postgres.NewPool(ctx, cfg.DatabaseURL)
+	if err != nil {
+		log.Fatalf("connect to database: %v", err)
+	}
+	defer pool.Close()
+
+	linkRepository := postgres.NewLinkRepository(pool)
+	linkService := service.NewLinkService(linkRepository, cfg.BaseURL)
+	linkHandler := handlers.NewLinkHandler(linkService)
 
 	server := &http.Server{
 		Addr:              cfg.HTTPAddress,
-		Handler:           newRouter(),
+		Handler:           newRouter(linkHandler),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

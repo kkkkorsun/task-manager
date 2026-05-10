@@ -1,14 +1,21 @@
 package main
 
-import "net/http"
+import (
+	"net/http"
 
-func newRouter() http.Handler {
-	mux := http.NewServeMux()
+	"go-url-shortener/internal/http/handlers"
 
-	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
+	"github.com/go-chi/chi/v5"
+)
+
+func newRouter(linkHandler *handlers.LinkHandler) http.Handler {
+	router := chi.NewRouter()
+
+	router.Get("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"status":"ok"}`))
 	})
+	router.Post("/shorten", linkHandler.Create)
 
-	return mux
+	return router
 }
