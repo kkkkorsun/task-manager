@@ -63,6 +63,15 @@ func (s *LinkService) Create(ctx context.Context, input CreateLinkInput) (*LinkR
 	return toLinkResult(link, s.baseURL), nil
 }
 
+func (s *LinkService) GetByCode(ctx context.Context, code string) (*LinkResult, error) {
+	link, err := s.links.GetByCode(ctx, code)
+	if err != nil {
+		return nil, err
+	}
+
+	return toLinkResult(link, s.baseURL), nil
+}
+
 func toLinkResult(link *models.Link, baseURL string) *LinkResult {
 	return &LinkResult{
 		ID:          link.ID,

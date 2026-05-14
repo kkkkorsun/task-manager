@@ -7,6 +7,8 @@ import (
 
 	"go-url-shortener/internal/http/response"
 	"go-url-shortener/internal/service"
+
+	"github.com/go-chi/chi/v5"
 )
 
 type LinkHandler struct {
@@ -43,4 +45,16 @@ func (h *LinkHandler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	response.WriteJSON(w, http.StatusCreated, link)
+}
+
+func (h *LinkHandler) Redirect(w http.ResponseWriter, r *http.Request) {
+	code := chi.URLParam(r, "code")
+
+	link, err := h.linkService.GetByCode(r.Context(), code)
+	if err != nil {
+		response.WriteError(w, http.StatusInternalServerError, "internal server error")
+		return
+	}
+
+	http.Redirect(w, r, link.OriginalURL, http.StatusFound)
 }
