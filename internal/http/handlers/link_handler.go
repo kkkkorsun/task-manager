@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"go-url-shortener/internal/http/response"
+	"go-url-shortener/internal/repository"
 	"go-url-shortener/internal/service"
 
 	"github.com/go-chi/chi/v5"
@@ -52,6 +53,11 @@ func (h *LinkHandler) Redirect(w http.ResponseWriter, r *http.Request) {
 
 	link, err := h.linkService.GetByCode(r.Context(), code)
 	if err != nil {
+		if errors.Is(err, repository.ErrNotFound) {
+			response.WriteError(w, http.StatusNotFound, "link not found")
+			return
+		}
+
 		response.WriteError(w, http.StatusInternalServerError, "internal server error")
 		return
 	}
