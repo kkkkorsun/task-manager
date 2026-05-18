@@ -16,6 +16,7 @@ func newRouter(linkHandler *handlers.LinkHandler) http.Handler {
 		_, _ = w.Write([]byte(`{"status":"ok"}`))
 	})
 	router.Post("/shorten", linkHandler.Create)
+	router.Get("/links/{code}", linkHandler.GetByCode)
 	router.Get("/{code}", linkHandler.Redirect)
 
 	return router

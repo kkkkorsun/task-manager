@@ -64,3 +64,20 @@ func (h *LinkHandler) Redirect(w http.ResponseWriter, r *http.Request) {
 
 	http.Redirect(w, r, link.OriginalURL, http.StatusFound)
 }
+
+func (h *LinkHandler) GetByCode(w http.ResponseWriter, r *http.Request) {
+	code := chi.URLParam(r, "code")
+
+	link, err := h.linkService.GetByCode(r.Context(), code)
+	if err != nil {
+		if errors.Is(err, repository.ErrNotFound) {
+			response.WriteError(w, http.StatusNotFound, "link not found")
+			return
+		}
+
+		response.WriteError(w, http.StatusInternalServerError, "internal server error")
+		return
+	}
+
+	response.WriteJSON(w, http.StatusOK, link)
+}
