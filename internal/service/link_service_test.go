@@ -61,6 +61,32 @@ func TestLinkServiceCreateValidation(t *testing.T) {
 	}
 }
 
+func TestLinkServiceGetByCode(t *testing.T) {
+	links := &stubLinkRepository{
+		getByCodeFn: func(_ context.Context, code string) (*models.Link, error) {
+			return &models.Link{
+				ID:          125,
+				Code:        code,
+				OriginalURL: "https://example.com",
+			}, nil
+		},
+	}
+
+	service := NewLinkService(links, "http://localhost:8080")
+
+	link, err := service.GetByCode(context.Background(), "21")
+	if err != nil {
+		t.Fatalf("get by code returned error: %v", err)
+	}
+
+	if link.Code != "21" {
+		t.Fatalf("expected code 21, got %s", link.Code)
+	}
+	if link.OriginalURL != "https://example.com" {
+		t.Fatalf("unexpected original url: %s", link.OriginalURL)
+	}
+}
+
 type stubLinkRepository struct {
 	createFn     func(ctx context.Context, params repository.CreateLinkParams) (*models.Link, error)
 	updateCodeFn func(ctx context.Context, params repository.UpdateCodeParams) (*models.Link, error)
